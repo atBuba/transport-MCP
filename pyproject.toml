@@ -1,0 +1,55 @@
+[project]
+name = "transport-mcp"
+version = "0.1.0"
+description = "MCP server providing Tomsk public transport schedules to LLM clients"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp>=2.10",
+    "httpx>=0.27",
+    "aiosqlite>=0.20",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "python-docx>=1.1",
+    "pdfplumber>=0.11",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "rapidocr-onnxruntime>=1.3",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-httpx>=0.30",
+    "ruff>=0.5",
+    "rapidocr-onnxruntime>=1.3",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+
+[project.scripts]
+transport-mcp = "transport_mcp.__main__:main"
+transport-mcp-seed = "transport_mcp.db.seed:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/transport_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = ["-m", "not ocr_live"]
+markers = [
+    "ocr_live: тест запускает реальную модель PaddleOCR (требует [ocr] extras; отключён по умолчанию)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
